@@ -1,0 +1,16 @@
+# Each device may only write its own topics. Usernames = device IDs.
+# A device publishing anywhere else is denied and logged -> IDS feature "mqtt_denied".
+
+user backend
+topic readwrite secureedge/#
+
+user sim
+topic write secureedge/#
+
+pattern write secureedge/anchor/%u/#
+pattern write secureedge/tag/%u/#
+pattern write secureedge/csi/%u/#
+pattern write secureedge/decoy/%u/#
+pattern write secureedge/wids/%u/#
+pattern read secureedge/alert
+pattern read secureedge/cmd/%u/#

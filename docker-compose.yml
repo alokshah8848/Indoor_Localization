@@ -1,0 +1,74 @@
+# SecureEdge Rescue edge stack for Raspberry Pi 5 (arm64).
+#   docker compose up -d                 # broker + backend + honeypot
+#   docker compose --profile ids up -d   # + Suricata on the IoT interface
+# Network layout: the Pi is the IoT access point (wlan1, 10.42.0.1/24, see infra/hostapd).
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4
+    restart: unless-stopped
+    ports:
+      - "1883:1883"        # devices, password auth (phase 1)
+      - "8883:8883"        # devices, TLS (phase 5 hardening)
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/acl:/mosquitto/config/acl:ro
+      - ./infra/mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./infra/mosquitto/certs:/mosquitto/config/certs:ro
+      - mosquitto-data:/mosquitto/data
+      - ./data/logs/mosquitto:/mosquitto/log
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    env_file: .env
+    environment:
+      MQTT_HOST: mosquitto
+      SE_ROOT: /srv
+      DB_URL: sqlite:////srv/data/secureedge.db
+      COWRIE_LOG: /logs/cowrie/cowrie.json
+      SURICATA_LOG: /logs/suricata/eve.json
+      MOSQUITTO_LOG: /logs/mosquitto/mosquitto.log
+    ports:
+      - "8000:8000"        # dashboard: http://10.42.0.1:8000 (or the Pi's LAN IP)
+    volumes:
+      - ./data:/srv/data
+      - ./config:/srv/config:ro
+      - ./ml/models:/srv/ml/models:ro
+      - ./backend/app/static:/srv/app/static:ro
+      - ./data/logs/suricata:/logs/suricata:ro
+      - ./data/logs/mosquitto:/logs/mosquitto:ro
+      - ./data/logs/cowrie:/logs/cowrie:ro
+
+  cowrie:
+    image: cowrie/cowrie:3.1.10
+    restart: unless-stopped
+    # Real admin SSH on the Pi moves to port 2200 (scripts/setup_pi.sh) so the
+    # honeypot can own 22/23 on the IoT network only.
+    ports:
+      - "10.42.0.1:22:2222"
+      - "10.42.0.1:23:2223"
+    volumes:
+      - ./infra/cowrie/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./infra/cowrie/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      - ./data/logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+      - cowrie-var:/cowrie/cowrie-git/var
+
+  suricata:
+    profiles: ["ids"]
+    image: jasonish/suricata:8.0.8
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    # First run: docker compose --profile ids run --rm suricata suricata-update
+    command: ["-i", "${IOT_IFACE:-wlan1}", "--include", "/etc/suricata/overrides.yaml"]
+    volumes:
+      - suricata-rules:/var/lib/suricata
+      - ./infra/suricata/rules/local.rules:/etc/suricata/rules/local.rules:ro
+      - ./infra/suricata/suricata-overrides.yaml:/etc/suricata/overrides.yaml:ro
+      - ./data/logs/suricata:/var/log/suricata
+
+volumes:
+  mosquitto-data:
+  cowrie-var:
+  suricata-rules:

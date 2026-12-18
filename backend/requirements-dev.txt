@@ -1,0 +1,8 @@
+-r requirements.txt
+amqtt==0.12.2          # pure-Python MQTT broker for laptop simulation (tools/sim_broker.py)
+pytest==9.2.0
+ruff
+pandas==3.1.2
+filterpy==2.0.0
+matplotlib
+jupyterlab

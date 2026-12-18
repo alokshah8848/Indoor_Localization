@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureEdge Rescue</title>
+  <!-- Libraries are vendored by scripts/fetch_vendor.sh so the dashboard works offline. -->
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>SecureEdge Rescue</h1>
+    <span id="conn" class="pill off">offline</span>
+    <span id="risk-pill" class="pill normal">Network: normal</span>
+  </header>
+  <main>
+    <section class="map-card">
+      <h2>Live floor map</h2>
+      <div id="map"></div>
+      <p class="legend"><span class="dot tag"></span>Tag <span class="dot anchor"></span>Anchor
+        <span class="sw moving"></span>Motion (passive) <span class="sw geofence"></span>Danger zone</p>
+    </section>
+    <section class="side">
+      <div class="card">
+        <h2>Alerts</h2>
+        <ul id="alerts"></ul>
+      </div>
+      <div class="card">
+        <h2>Risk by source IP</h2>
+        <canvas id="riskChart" height="160"></canvas>
+        <ul id="risk-list"></ul>
+      </div>
+      <div class="card" id="sim-card" hidden>
+        <h2>Simulation: localization error</h2>
+        <table id="sim-err"><thead><tr><th>Tag</th><th>Now</th><th>Mean</th></tr></thead><tbody></tbody></table>
+        <p class="legend"><span class="ring"></span>True position <span class="dot intruder"></span>Untagged person.
+          Shown only while tools/simulate.py runs.</p>
+      </div>
+      <div class="card">
+        <h2>Devices</h2>
+        <table id="devices"><thead><tr><th>ID</th><th>Kind</th><th>Last seen</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+  <script src="/static/vendor/leaflet.js"></script>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

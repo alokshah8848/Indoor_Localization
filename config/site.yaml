@@ -1,0 +1,60 @@
+# SecureEdge Rescue site configuration.
+# Coordinates are in metres, origin (0,0) = bottom-left corner of the test area.
+# Measure anchor positions with a tape measure and keep them exact: every
+# localization error you report depends on these numbers.
+
+site:
+  name: "Lab Floor 1"
+  width_m: 12.0
+  height_m: 8.0
+  floorplan_image: null        # e.g. "floorplan.png" in backend/app/static/ (optional)
+
+# Zones are axis-aligned rectangles [x_min, y_min, x_max, y_max].
+zones:
+  room_a:   { name: "Room A",   rect: [0.0, 0.0, 6.0, 8.0] }
+  corridor: { name: "Corridor", rect: [6.0, 0.0, 8.0, 8.0] }
+  room_b:   { name: "Room B",   rect: [8.0, 0.0, 12.0, 8.0] }
+  danger:   { name: "Collapsed area (geofence)", rect: [9.0, 5.0, 12.0, 8.0], geofence: true }
+
+# Fixed BLE/Wi-Fi anchors (firmware env "anchor"). id must match ANCHOR_ID in firmware.
+anchors:
+  A1: { x: 0.3,  y: 0.3 }
+  A2: { x: 5.7,  y: 0.3 }
+  A3: { x: 0.3,  y: 7.7 }
+  A4: { x: 5.7,  y: 7.7 }
+  A5: { x: 11.7, y: 0.3 }
+  A6: { x: 11.7, y: 7.7 }
+
+# Wearable tags (firmware env "tag").
+tags:
+  T1: { name: "Rescuer 1" }
+  T2: { name: "Rescuer 2" }
+
+# Passive CSI receivers (firmware/csi_node) and the zone each one watches.
+csi_nodes:
+  C1: { zone: room_a }
+  C2: { zone: room_b }
+
+# Decoy IoT nodes (firmware env "decoy"). Real devices never talk to these.
+decoys:
+  D1: { persona: "SmartGas Controller", zone: room_a }
+  D2: { persona: "HVAC Panel",          zone: room_b }
+
+localization:
+  # Log-distance path loss: rssi = tx_power_1m - 10 * n * log10(d)
+  tx_power_1m: -59        # RSSI measured at 1 m; recalibrate per anchor model
+  path_loss_n: 2.2        # 2.0 free space, 2.5-3.5 indoors with obstacles
+  kalman_q: 0.05          # process noise
+  kalman_r: 4.0           # measurement noise (dBm^2)
+  min_anchors: 3
+  max_speed_mps: 2.5      # plausibility check: faster than this = spoofed / bad data
+  fingerprint_model: "ml/models/zone_model.joblib"   # used when present
+
+security:
+  window_s: 60            # feature window per source IP
+  untagged_motion_grace_s: 5
+  man_down_s: 60
+  allowed_networks: ["10.42.0.0/24"]
+  honeytokens:            # planted on decoys; any use = high risk
+    - "svc_backup:Gr33nV4lve!"
+    - "mqtt_admin:Z0neCtrl#2024"

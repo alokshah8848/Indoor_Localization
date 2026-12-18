@@ -1,0 +1,9 @@
+%YAML 1.1
+---
+# Included by Suricata; keeps the default config and adds our local rules + home net.
+vars:
+  address-groups:
+    HOME_NET: "[10.42.0.0/24]"
+rule-files:
+  - suricata.rules
+  - /etc/suricata/rules/local.rules

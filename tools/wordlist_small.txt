@@ -1,0 +1,10 @@
+123456
+password
+admin
+root
+toor
+raspberry
+12345678
+qwerty
+admin123
+esp32

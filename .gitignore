@@ -1,0 +1,50 @@
+# Secrets and local config
+.env
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+firmware/include/secrets.h
+infra/mosquitto/passwd
+infra/mosquitto/certs/*
+!infra/mosquitto/certs/.gitkeep
+
+# Runtime / simulation output (includes data/mqtt_credentials.txt)
+data/
+*.db
+*.db-*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Firmware builds
+.pio/
+firmware/csi_node/build/
+firmware/csi_node/managed_components/
+firmware/csi_node/sdkconfig
+firmware/csi_node/sdkconfig.old
+tests/hardware/**/build/
+
+# ML data and trained models
+ml/data/*
+!ml/data/.gitkeep
+ml/models/*
+!ml/models/.gitkeep
+
+# Documents and archives (reports are kept out of this repo)
+*.docx
+*.pdf
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

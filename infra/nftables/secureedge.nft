@@ -1,0 +1,28 @@
+#!/usr/sbin/nft -f
+# Isolation + active-response blocklist. Load with: sudo nft -f infra/nftables/secureedge.nft
+table inet secureedge {
+  set blocklist {
+    type ipv4_addr
+    flags timeout
+  }
+
+  chain input {
+    type filter hook input priority -10; policy accept;
+    ip saddr @blocklist counter drop
+  }
+
+  chain forward {
+    # Policy accept so Docker's bridge networking (image builds, published ports) keeps
+    # working; Docker adds its own forward rules. Only the IoT network is locked down here.
+    type filter hook forward priority -10; policy accept;
+    ip saddr @blocklist counter drop
+    ct state established,related accept
+    # IoT devices may reach the published container ports on the Pi (Mosquitto,
+    # dashboard, Cowrie), which Docker forwards to its bridge via DNAT.
+    iifname "wlan1" ct status dnat accept
+    # Uncomment only for a supervised firmware update session:
+    # iifname "wlan1" oifname "eth0" accept
+    # Everything else from the IoT network is isolated: no routing to the LAN or internet.
+    iifname "wlan1" counter drop
+  }
+}

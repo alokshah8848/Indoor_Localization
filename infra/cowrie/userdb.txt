@@ -1,0 +1,5 @@
+# user:uid:password   ('*' = any, '!' = deny). The honeytoken login is accepted on purpose.
+root:0:!root
+root:0:!123456
+svc_backup:1000:Gr33nV4lve!
+admin:1001:*
