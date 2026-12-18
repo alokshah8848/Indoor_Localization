@@ -11,7 +11,7 @@ infra/mosquitto/certs/*
 !infra/mosquitto/certs/.gitkeep
 
 # Runtime / simulation output (includes data/mqtt_credentials.txt)
-data/
+/data/
 *.db
 *.db-*
 
